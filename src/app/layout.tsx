@@ -1,0 +1,40 @@
+import type { Metadata, Viewport } from 'next';
+import { Inter } from 'next/font/google';
+import { CaptureSource } from '@/components/capture-source';
+import { site } from '@/config/site';
+import { getSiteUrl } from '@/lib/site-info';
+import './globals.css';
+
+const inter = Inter({ variable: '--font-inter', subsets: ['latin'] });
+
+const title = `${site.name}: venda no fiado sem caderninho`;
+const description =
+  'Entre na lista para testar o app de quem vende no fiado: anote a venda em segundos, saiba quem deve e cobre pelo WhatsApp.';
+
+export const metadata: Metadata = {
+  metadataBase: new URL(getSiteUrl()),
+  title: { default: title, template: `%s | ${site.name}` },
+  description,
+  openGraph: {
+    type: 'website',
+    locale: 'pt_BR',
+    siteName: site.name,
+    title,
+    description,
+    images: [{ url: site.images.og, width: 1200, height: 630, alt: site.name }],
+  },
+  twitter: { card: 'summary_large_image' },
+};
+
+export const viewport: Viewport = { themeColor: '#fffbeb' };
+
+export default function RootLayout({ children }: LayoutProps<'/'>) {
+  return (
+    <html lang="pt-BR" className={inter.variable}>
+      <body>
+        <CaptureSource />
+        {children}
+      </body>
+    </html>
+  );
+}

@@ -1,0 +1,61 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+
+  /* Amarelo: nunca com texto branco por cima. */
+  --color-brand: #ffc800;
+  --color-brand-cream: #fffbeb;
+  --color-brand-soft: #fff4cc;
+  --color-brand-line: #f5e3a3;
+  --color-brand-track: #eadfb8;
+  --color-mustard: #8a6400;
+  --color-mustard-dark: #6b4e00;
+
+  --color-ink: #1a1a1a;
+  --color-ink-secondary: #4a4a4a;
+  --color-ink-muted: #5f5f5f;
+
+  --color-surface: #f7f7f5;
+  --color-line: #e8e8e8;
+  --color-line-strong: #d6d6d6;
+
+  --color-footer: #262626;
+  --color-dark-line: #3a3a3a;
+  --color-dark-text: #c8c8c8;
+  --color-dark-muted: #a3a3a3;
+
+  --color-success: #1b7a3a;
+  --color-success-soft: #e7f5ec;
+  --color-danger: #c62828;
+
+  --animate-step: step-in 0.28s ease-out;
+
+  @keyframes step-in {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+  }
+}
+
+@layer base {
+  body {
+    @apply bg-white font-sans text-ink antialiased;
+  }
+
+  button,
+  summary {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+
+  /* Sobre fundo escuro, o contorno preto não aparece. */
+  .on-dark :focus-visible {
+    outline-color: var(--color-brand);
+  }
+}
