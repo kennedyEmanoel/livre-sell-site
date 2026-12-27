@@ -20,12 +20,13 @@ O banco do site é separado do banco da API, que usa a porta 5432.
 
 ## Trocar textos e imagens
 
-| O quê                                                                                   | Onde                           |
-| --------------------------------------------------------------------------------------- | ------------------------------ |
-| Data do teste, preço, plataformas, e-mail, domínio, sua história, mensagem de indicação | `src/config/site.ts`           |
-| Textos que mudam quando as 100 vagas acabam                                             | `src/config/landing-copy.ts`   |
-| Política de privacidade                                                                 | `src/app/privacidade/page.tsx` |
-| Cores                                                                                   | `src/app/globals.css`          |
+| O quê                                                                                   | Onde                               |
+| --------------------------------------------------------------------------------------- | ---------------------------------- |
+| Data do teste, preço, plataformas, e-mail, domínio, sua história, mensagem de indicação | `src/config/site.ts`               |
+| Textos que mudam quando as 100 vagas acabam                                             | `src/config/landing-copy.ts`       |
+| Política de privacidade                                                                 | `src/app/privacidade/page.tsx`     |
+| Política de privacidade do aplicativo, aberta pelo Perfil do app                        | `src/app/privacidade/app/page.tsx` |
+| Cores                                                                                   | `src/app/globals.css`              |
 
 Para as imagens, coloque o arquivo na pasta `public/`:
 
