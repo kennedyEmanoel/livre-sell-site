@@ -35,11 +35,11 @@ export function SummaryStep({
       <h1 id="summary-title" className={TITLE_CLASS}>
         {title}
       </h1>
-      <dl className="rounded-2xl border border-line bg-white px-[18px] py-1">
+      <dl className="rounded-2xl border border-line bg-card px-[18px] py-1">
         {rows.map((row) => (
           <div
             key={row.label}
-            className="flex justify-between gap-3 border-t border-[#f0f0f0] py-3 first:border-0"
+            className="flex justify-between gap-3 border-t border-[#f0f0f0] py-3 dark:border-line first:border-0"
           >
             <dt className="shrink-0 text-ink-muted">{row.label}</dt>
             <dd className="min-w-0 text-right font-semibold break-words">
@@ -48,7 +48,7 @@ export function SummaryStep({
           </div>
         ))}
       </dl>
-      <div className="flex items-start gap-3 text-[15px] leading-normal text-[#3a3a3a]">
+      <div className="flex items-start gap-3 text-[15px] leading-normal text-[#3a3a3a] dark:text-ink-secondary">
         <input
           id="consent"
           type="checkbox"

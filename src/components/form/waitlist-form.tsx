@@ -337,7 +337,7 @@ export function WaitlistForm({ isFull, shareUrl }: Props) {
                 <button
                   type="submit"
                   aria-disabled={isSending}
-                  className="h-14 w-full rounded-full bg-brand px-8 text-[17px] font-extrabold transition-colors hover:bg-[#f0bc00] aria-disabled:opacity-70 sm:w-auto"
+                  className="h-14 w-full rounded-full bg-brand px-8 text-[17px] font-extrabold text-on-brand transition-colors hover:bg-[#f0bc00] aria-disabled:opacity-70 sm:w-auto"
                 >
                   {buttonLabel}
                 </button>

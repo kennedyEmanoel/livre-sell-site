@@ -27,14 +27,14 @@ O banco do site é separado do banco da API, que usa a porta 5432.
 | Texto do botão do topo, que muda quando as 100 vagas acabam                             | `src/config/landing-copy.ts`          |
 | Política de privacidade                                                                 | `src/app/privacidade/page.tsx`        |
 | Política de privacidade do aplicativo, aberta pelo Perfil do app                        | `src/app/privacidade/app/page.tsx`    |
-| Cores                                                                                   | `src/app/globals.css`                 |
+| Cores, do tema claro e do escuro                                                        | `src/app/globals.css`                 |
 
 Para as imagens, coloque o arquivo na pasta `public/`:
 
 | Arquivo               | Tamanho     | Depois                                                                                                   |
 | --------------------- | ----------- | -------------------------------------------------------------------------------------------------------- |
 | `public/telas/*.webp` | 1170 × 2532 | substitua o arquivo com o mesmo nome; deixe 50 px livres no topo (em 390 × 844) para a "ilha" do celular |
-| `public/logo/*.svg`   | -           | a do topo é `livre-sell-nome-fundo-claro.svg`                                                            |
+| `public/logo/*.svg`   | -           | a do topo é `livre-sell-nome-fundo-claro.svg` e, no tema escuro, `livre-sell-nome-tema-escuro.svg`       |
 | `public/og.png`       | 1200 × 630  | basta substituir o arquivo                                                                               |
 
 ## Ver os cadastros

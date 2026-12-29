@@ -56,7 +56,7 @@ export function ChoiceStep<T extends string>({
             type="button"
             aria-pressed={option.value === selected}
             onClick={() => onPick(option.value)}
-            className="flex min-h-[60px] items-center gap-3.5 rounded-[14px] border-2 border-line-strong bg-white px-4 text-left text-lg font-semibold transition-colors hover:border-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white"
+            className="flex min-h-[60px] items-center gap-3.5 rounded-[14px] border-2 border-line-strong bg-card px-4 text-left text-lg font-semibold transition-colors hover:border-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-page"
           >
             <span
               aria-hidden

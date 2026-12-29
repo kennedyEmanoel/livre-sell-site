@@ -5,7 +5,12 @@ import { SmoothScroll } from '@/components/smooth-scroll';
 import { getHeaderCta } from '@/config/landing-copy';
 import { getSpots } from '@/lib/spots';
 
-export const viewport: Viewport = { themeColor: '#f7f7f5' };
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#f7f7f5' },
+    { media: '(prefers-color-scheme: dark)', color: '#161615' },
+  ],
+};
 
 export default async function HomePage() {
   const spots = await getSpots();

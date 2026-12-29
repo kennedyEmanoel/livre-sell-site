@@ -36,7 +36,7 @@ export function TextStep({
         ref={inputRef}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-error ${id}-help` : `${id}-help`}
-        className="h-16 w-full rounded-2xl border-2 border-line-strong bg-white px-[18px] text-[22px] placeholder:text-[#757575] aria-invalid:border-danger"
+        className="h-16 w-full rounded-2xl border-2 border-line-strong bg-card px-[18px] text-[22px] placeholder:text-[#757575] dark:placeholder:text-ink-muted aria-invalid:border-danger"
       />
       <FieldError id={`${id}-error`} message={error} />
     </div>

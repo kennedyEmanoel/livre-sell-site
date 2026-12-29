@@ -111,13 +111,15 @@ export function PhoneStory() {
       story.current.progress = progress;
       bar.current?.style.setProperty('scale', `${progress / LAST} 1`);
 
-      // Cada texto esmaece antes de passar por cima do celular.
-      const drift = innerWidth <= 820 ? 0.72 : 0.3;
+      // Os textos não rolam com a página: quem os move é só esta conta. Se os
+      // dois mexessem neles, o texto tremeria no celular. Cada um esmaece antes
+      // de passar por cima do celular.
+      const travel = innerWidth <= 820 ? 0.28 : 0.7;
       texts.current.forEach((text, index) => {
         if (!text) return;
         const distance = progress - index;
         text.style.opacity = `${clamp(1 - (Math.abs(distance) - 0.12) / 0.22, 0, 1)}`;
-        text.style.translate = `0 ${clamp(distance, -1, 1) * drift * stageHeight}px`;
+        text.style.translate = `0 ${-clamp(distance, -1, 1) * travel * stageHeight}px`;
       });
 
       const next = stepAt(progress);
@@ -173,6 +175,7 @@ export function PhoneStory() {
     <section
       ref={section}
       className={styles.story}
+      style={{ '--steps': steps.length } as CSSProperties}
       aria-label="O app em uso, do início até uma venda feita"
     >
       <div ref={bar} className={styles.progress} aria-hidden />

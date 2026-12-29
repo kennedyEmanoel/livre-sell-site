@@ -40,7 +40,11 @@ export function SuccessStep({
   return (
     <div className="flex flex-col items-center gap-[18px] text-center">
       <span className="flex size-20 items-center justify-center rounded-full bg-success-soft">
-        <Check className="size-10 text-success" strokeWidth={2.4} aria-hidden />
+        <Check
+          className="size-10 text-success dark:text-[#5fcf88]"
+          strokeWidth={2.4}
+          aria-hidden
+        />
       </span>
       <h1
         ref={titleRef}
@@ -56,7 +60,7 @@ export function SuccessStep({
         href={`https://wa.me/?text=${encodeURIComponent(`${site.shareMessage} ${shareUrl}`)}`}
         target="_blank"
         rel="noopener noreferrer"
-        className="mt-2 flex min-h-14 items-center rounded-full bg-ink px-5 py-2 text-base sm:px-7 sm:text-[17px] font-bold text-white transition-colors hover:bg-black"
+        className="mt-2 flex min-h-14 items-center rounded-full bg-ink px-5 py-2 text-base sm:px-7 sm:text-[17px] font-bold text-page transition-colors hover:bg-ink-strong"
       >
         Indicar para uma amiga que vende
       </a>

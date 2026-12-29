@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import styles from './phone-story.module.css';
 
-const COLORS = ['#ffc800', '#1b7a3a', '#1a1a1a', '#ffffff'];
+const COLORS = ['#ffc800', '#1b7a3a', 'var(--color-ink)', '#ffffff'];
 const COUNT = 28;
 
 /** Posições fixas (sem sorteio), para o servidor e o navegador desenharem igual. */
