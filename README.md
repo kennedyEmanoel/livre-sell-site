@@ -1,72 +1,64 @@
-# Livre Sell: lista de espera
+<p align="center">
+  <a href="https://www.livresell.com">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="public/logo/livre-sell-nome-tema-escuro.svg">
+      <img src="public/logo/livre-sell-nome-fundo-claro.svg" alt="Livre Sell" width="280">
+    </picture>
+  </a>
+</p>
 
-Página de lista de espera do Livre Sell, com formulário passo a passo. Cadastra as 100 primeiras pessoas que vão testar o app; depois disso, os cadastros entram na lista de espera geral.
+<p align="center">
+  <strong>Venda no fiado sem caderninho.</strong><br>
+  O app de celular para autônomos que vendem roupas, moda íntima, doces e outros produtos.
+</p>
 
-Feito com Next.js, Tailwind CSS, Prisma e PostgreSQL.
+<p align="center">
+  <a href="https://www.livresell.com"><strong>Conhecer o app</strong></a> ·
+  <a href="https://www.livresell.com/vaga"><strong>Entrar na lista para testar</strong></a>
+</p>
 
-## Rodar no computador
+<p align="center">
+  <img src="public/telas/01-Main.webp" alt="Tela inicial, com saldo do caixa, vendas, lucro e quem cobrar hoje" width="200">
+  <img src="public/telas/03-Clientes.webp" alt="Tela de clientes, com o valor que cada pessoa deve" width="200">
+  <img src="public/telas/05-VendaAvista.webp" alt="Tela de pagamento da venda, à vista ou no fiado" width="200">
+  <img src="public/telas/02-Estoque.webp" alt="Tela de estoque" width="200">
+</p>
 
-Você precisa do Node 20.9 ou mais novo e do Docker aberto.
+## Por que existe
 
-```bash
-npm install
-cp .env.example .env
-npm run db:up        # sobe o Postgres na porta 5433
-npm run db:migrate   # cria as tabelas
-npm run dev          # abre em http://localhost:3000
-```
+Quem vende por conta própria costuma anotar o fiado no caderno, cobrar de memória e misturar o dinheiro da venda com o de casa. No fim do mês, é difícil saber quem ainda deve e se sobrou lucro.
 
-O banco do site é separado do banco da API, que usa a porta 5432.
+O Livre Sell reúne isso no celular: a venda é registrada em até 3 passos, e o app cuida das parcelas, do estoque e das contas.
 
-## Trocar textos e imagens
+## O que o app faz
 
-| O quê                                                                                   | Onde                                  |
-| --------------------------------------------------------------------------------------- | ------------------------------------- |
-| Data do teste, preço, plataformas, e-mail, domínio, sua história, mensagem de indicação | `src/config/site.ts`                  |
-| Textos, ordem, telas e poses da história do celular (página inicial)                    | `src/components/phone-story/steps.ts` |
-| Texto do botão do topo, que muda quando as 100 vagas acabam                             | `src/config/landing-copy.ts`          |
-| Política de privacidade                                                                 | `src/app/privacidade/page.tsx`        |
-| Política de privacidade do aplicativo, aberta pelo Perfil do app                        | `src/app/privacidade/app/page.tsx`    |
-| Cores, do tema claro e do escuro                                                        | `src/app/globals.css`                 |
+- **Vendas:** à vista ou no fiado, com entrada e até 12 parcelas.
+- **Fiado:** mostra quanto cada cliente deve, o que venceu e quem cobrar hoje.
+- **Cobrança:** abre o WhatsApp com a mensagem pronta e o Pix copia e cola.
+- **Estoque:** produtos com variações, como tamanho e cor, e aviso quando algo está acabando.
+- **Caixa e lucro:** separa o dinheiro que entrou do que a pessoa de fato ganhou.
+- **Consignado:** controla as maletas de cada fornecedora, da entrega das peças ao acerto, com a comissão calculada.
+- **Sem internet:** as vendas são registradas offline e sincronizadas quando a conexão volta.
 
-Para as imagens, coloque o arquivo na pasta `public/`:
+## Em que fase está
 
-| Arquivo               | Tamanho     | Depois                                                                                                   |
-| --------------------- | ----------- | -------------------------------------------------------------------------------------------------------- |
-| `public/telas/*.webp` | 1170 × 2532 | substitua o arquivo com o mesmo nome; deixe 50 px livres no topo (em 390 × 844) para a "ilha" do celular |
-| `public/logo/*.svg`   | -           | a do topo é `livre-sell-nome-fundo-claro.svg` e, no tema escuro, `livre-sell-nome-tema-escuro.svg`       |
-| `public/og.png`       | 1200 × 630  | basta substituir o arquivo                                                                               |
+O app está em preparação para o primeiro teste e ainda não foi lançado nas lojas. As 100 primeiras pessoas da [lista](https://www.livresell.com/vaga) terão vaga no teste; as demais serão avisadas quando ele abrir para mais gente.
 
-## Ver os cadastros
+## Como foi construído
 
-```bash
-npx prisma studio
-```
+O Livre Sell tem três partes, cada uma em seu repositório. Este é o do site.
 
-Abra a tabela `WaitlistLead`. As 100 primeiras por `createdAt` têm a vaga no teste. Para atender a um pedido de exclusão, apague a linha da pessoa por ali.
+| Parte | O que faz | Tecnologias |
+| --- | --- | --- |
+| **App** | Registra tudo no celular, mesmo offline | React Native, Expo, TypeScript, SQLite, Drizzle |
+| **API** | Valida as regras, guarda os dados e sincroniza | NestJS, TypeScript, Prisma, PostgreSQL, Docker |
+| **Site** | Apresenta o app e recebe a lista de espera | Next.js, React Three Fiber, Tailwind CSS, Prisma, PostgreSQL |
 
-Como a vaga depende da ordem de cadastro, apagar uma das 100 primeiras libera a vaga para a próxima da fila. O site não avisa essa pessoa: quem fala com ela é você.
+Algumas decisões do projeto:
 
-## Como funciona
+- **O celular funciona sozinho.** Cada operação é gravada no SQLite e entra em uma fila de envio. Se a mesma operação chegar duas vezes à API, ela não é duplicada.
+- **As contas são iguais nos dois lados.** O app calcula parcelas, descontos, caixa e lucro offline, e a API usa as mesmas fórmulas, com os mesmos casos de teste.
+- **O dinheiro é guardado em centavos inteiros.** Isso evita erros de arredondamento: R$ 100,00 em 3 vezes vira 33,34 + 33,33 + 33,33.
+- **O histórico não é reescrito.** Pagamentos e movimentações errados são corrigidos por estorno.
 
-- **Celular 3D da página inicial:** fica em `src/components/phone-story/`. O modelo é feito no código e só é baixado depois que a página carrega; até lá, e em navegadores sem WebGL, aparece um celular em 2D. A qualidade é a mesma em todos os aparelhos. Com "reduzir movimento" ligado, o celular continua em 3D, mas não gira.
-- **Tema claro e escuro:** o menu do topo da página inicial oferece Escuro, Claro e Sistema (acompanha o aparelho, e é o padrão). A escolha fica guardada no navegador e vale para o site todo. O código fica em `src/lib/theme.ts`.
-- **Contador de vagas:** conta os cadastros no banco e é refeito a cada 5 minutos. Se o banco falhar, o contador some em vez de mostrar um número errado.
-- **Origem:** links com `?utm_source=instagram`, por exemplo, gravam `instagram` na coluna `source`.
-- **Proteção contra robôs:** um campo escondido e o limite de 20 tentativas a cada 10 minutos por IP. O IP não é gravado, só um código derivado dele.
-
-## Verificações
-
-```bash
-npm test             # usa o banco livresell_site_test, apagado a cada teste
-npm run lint
-npm run typecheck
-npm run build
-```
-
-## Publicar na Vercel
-
-1. Crie um banco PostgreSQL de produção.
-2. Na Vercel, configure `DATABASE_URL` e `IP_HASH_SECRET` (gere com `openssl rand -hex 32`). Sem `IP_HASH_SECRET`, os cadastros falham. Use a conexão com pool, se o serviço do banco oferecer uma.
-3. Crie as tabelas no banco de produção **antes** do primeiro deploy, com `npm run db:migrate` e a `DATABASE_URL` de produção. O build não faz isso.
-4. Confira se nenhum texto entre colchetes sobrou em `src/config/site.ts` e tire o aviso de rascunho da política de privacidade.
+Para rodar ou alterar o site, veja o [guia de desenvolvimento](docs/desenvolvimento.md).
