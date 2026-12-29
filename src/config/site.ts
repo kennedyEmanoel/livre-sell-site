@@ -2,7 +2,7 @@ export const site = {
   name: 'Livre Sell',
 
   /** Só o endereço principal, sem https://. Na Vercel, o domínio sem www redireciona para este. */
-  domain: 'www.livresell.com.br',
+  domain: 'www.livresell.com',
 
   /** Quando o teste abre (ex.: 'março de 2027'). */
   testStart: '[MÊS/ANO]',
