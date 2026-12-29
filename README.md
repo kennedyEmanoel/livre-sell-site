@@ -20,21 +20,22 @@ O banco do site é separado do banco da API, que usa a porta 5432.
 
 ## Trocar textos e imagens
 
-| O quê                                                                                   | Onde                               |
-| --------------------------------------------------------------------------------------- | ---------------------------------- |
-| Data do teste, preço, plataformas, e-mail, domínio, sua história, mensagem de indicação | `src/config/site.ts`               |
-| Textos que mudam quando as 100 vagas acabam                                             | `src/config/landing-copy.ts`       |
-| Política de privacidade                                                                 | `src/app/privacidade/page.tsx`     |
-| Política de privacidade do aplicativo, aberta pelo Perfil do app                        | `src/app/privacidade/app/page.tsx` |
-| Cores                                                                                   | `src/app/globals.css`              |
+| O quê                                                                                   | Onde                                  |
+| --------------------------------------------------------------------------------------- | ------------------------------------- |
+| Data do teste, preço, plataformas, e-mail, domínio, sua história, mensagem de indicação | `src/config/site.ts`                  |
+| Textos, ordem, telas e poses da história do celular (página inicial)                    | `src/components/phone-story/steps.ts` |
+| Texto do botão do topo, que muda quando as 100 vagas acabam                             | `src/config/landing-copy.ts`          |
+| Política de privacidade                                                                 | `src/app/privacidade/page.tsx`        |
+| Política de privacidade do aplicativo, aberta pelo Perfil do app                        | `src/app/privacidade/app/page.tsx`    |
+| Cores                                                                                   | `src/app/globals.css`                 |
 
 Para as imagens, coloque o arquivo na pasta `public/`:
 
-| Arquivo                 | Tamanho    | Depois                                                       |
-| ----------------------- | ---------- | ------------------------------------------------------------ |
-| `public/app/inicio.png` | 390 × 844  | em `site.ts`, troque `appHome: null` por `'/app/inicio.png'` |
-| `public/fundador.jpg`   | quadrada   | em `site.ts`, troque `founder: null` por `'/fundador.jpg'`   |
-| `public/og.png`         | 1200 × 630 | basta substituir o arquivo                                   |
+| Arquivo               | Tamanho     | Depois                                                                                                   |
+| --------------------- | ----------- | -------------------------------------------------------------------------------------------------------- |
+| `public/telas/*.webp` | 1170 × 2532 | substitua o arquivo com o mesmo nome; deixe 50 px livres no topo (em 390 × 844) para a "ilha" do celular |
+| `public/logo/*.svg`   | -           | a do topo é `livre-sell-nome-fundo-claro.svg`                                                            |
+| `public/og.png`       | 1200 × 630  | basta substituir o arquivo                                                                               |
 
 ## Ver os cadastros
 
@@ -48,6 +49,7 @@ Como a vaga depende da ordem de cadastro, apagar uma das 100 primeiras libera a 
 
 ## Como funciona
 
+- **Celular 3D da página inicial:** fica em `src/components/phone-story/`. O modelo é feito no código e só é baixado depois que a página carrega; até lá, e em navegadores sem WebGL, aparece um celular em 2D. A qualidade é a mesma em todos os aparelhos. Com "reduzir movimento" ligado, o celular continua em 3D, mas não gira.
 - **Contador de vagas:** conta os cadastros no banco e é refeito a cada 5 minutos. Se o banco falhar, o contador some em vez de mostrar um número errado.
 - **Origem:** links com `?utm_source=instagram`, por exemplo, gravam `instagram` na coluna `source`.
 - **Proteção contra robôs:** um campo escondido e o limite de 20 tentativas a cada 10 minutos por IP. O IP não é gravado, só um código derivado dele.

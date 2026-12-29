@@ -1,11 +1,16 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter } from 'next/font/google';
+import { Inter, Plus_Jakarta_Sans } from 'next/font/google';
 import { CaptureSource } from '@/components/capture-source';
 import { site } from '@/config/site';
 import { getSiteUrl } from '@/lib/site-info';
 import './globals.css';
 
 const inter = Inter({ variable: '--font-inter', subsets: ['latin'] });
+const jakarta = Plus_Jakarta_Sans({
+  variable: '--font-jakarta',
+  subsets: ['latin'],
+  weight: '800',
+});
 
 const title = `${site.name}: venda no fiado sem caderninho`;
 const description =
@@ -30,7 +35,7 @@ export const viewport: Viewport = { themeColor: '#fffbeb' };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="pt-BR" className={inter.variable}>
+    <html lang="pt-BR" className={`${inter.variable} ${jakarta.variable}`}>
       <body>
         <CaptureSource />
         {children}

@@ -1,33 +1,23 @@
-import { AppPreview } from '@/components/landing/app-preview';
-import { Benefits } from '@/components/landing/benefits';
-import { Faq } from '@/components/landing/faq';
-import { FinalCta } from '@/components/landing/final-cta';
-import { Footer } from '@/components/landing/footer';
-import { Founder } from '@/components/landing/founder';
+import type { Viewport } from 'next';
 import { Header } from '@/components/landing/header';
-import { Hero } from '@/components/landing/hero';
-import { HowItWorks } from '@/components/landing/how-it-works';
-import { getLandingCopy } from '@/config/landing-copy';
+import { PhoneStory } from '@/components/phone-story/phone-story';
+import { SmoothScroll } from '@/components/smooth-scroll';
+import { getHeaderCta } from '@/config/landing-copy';
 import { getSpots } from '@/lib/spots';
+
+export const viewport: Viewport = { themeColor: '#f7f7f5' };
 
 export default async function HomePage() {
   const spots = await getSpots();
-  const isFull = spots?.isFull ?? false;
-  const copy = getLandingCopy(isFull);
 
   return (
-    <>
-      <Header cta={copy.headerCta} />
+    <div className="bg-surface">
+      <SmoothScroll />
+      <Header cta={getHeaderCta(spots?.isFull ?? false)} />
+      {/* As próximas seções (planos, perguntas...) entram aqui, antes ou depois da história. */}
       <main>
-        <Hero copy={copy} spots={spots} />
-        {!isFull && <Benefits />}
-        <AppPreview />
-        <HowItWorks copy={copy} />
-        <Founder />
-        <Faq freeAnswer={copy.faqFree} />
-        <FinalCta copy={copy} />
+        <PhoneStory />
       </main>
-      <Footer />
-    </>
+    </div>
   );
 }

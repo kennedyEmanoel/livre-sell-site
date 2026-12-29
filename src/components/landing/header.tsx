@@ -1,19 +1,22 @@
-import { ShoppingBag } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { site } from '@/config/site';
 
 export function Header({ cta }: { cta: string }) {
   return (
-    <header className="border-b border-line">
-      <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-3 px-5 py-4 sm:px-6">
-        <span className="flex items-center gap-2.5">
-          <span className="flex size-10 items-center justify-center rounded-xl bg-ink">
-            <ShoppingBag className="size-[22px] text-brand" aria-hidden />
-          </span>
-          <span className="text-lg font-extrabold tracking-tight whitespace-nowrap sm:text-xl">
-            {site.name}
-          </span>
-        </span>
+    <header className="fixed inset-x-0 top-0 z-30 bg-surface/90 backdrop-blur-sm">
+      <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-3 px-4 sm:px-6">
+        <Link href="/" className="shrink-0">
+          <Image
+            src="/logo/livre-sell-nome-fundo-claro.svg"
+            alt={site.name}
+            width={378}
+            height={96}
+            unoptimized
+            loading="eager"
+            className="h-8 w-auto sm:h-9"
+          />
+        </Link>
         <Link
           href="/vaga"
           className="flex h-11 items-center rounded-full bg-brand px-4 text-sm font-bold whitespace-nowrap transition-colors hover:bg-[#f0bc00] sm:px-5 sm:text-[15px]"
