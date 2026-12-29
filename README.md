@@ -14,7 +14,6 @@
 
 <p align="center">
   <a href="https://www.livresell.com"><strong>Conhecer o app</strong></a> ·
-  <a href="https://www.livresell.com/vaga"><strong>Entrar na lista para testar</strong></a>
 </p>
 
 <p align="center">
@@ -42,7 +41,7 @@ O Livre Sell reúne isso no celular: a venda é registrada em até 3 passos, e o
 
 ## Em que fase está
 
-O app está em preparação para o primeiro teste e ainda não foi lançado nas lojas. As 100 primeiras pessoas da [lista](https://www.livresell.com/vaga) terão vaga no teste; as demais serão avisadas quando ele abrir para mais gente.
+O app está em preparação para o primeiro teste e ainda não foi lançado nas lojas.
 
 ## Como foi construído
 
@@ -60,5 +59,3 @@ Algumas decisões do projeto:
 - **As contas são iguais nos dois lados.** O app calcula parcelas, descontos, caixa e lucro offline, e a API usa as mesmas fórmulas, com os mesmos casos de teste.
 - **O dinheiro é guardado em centavos inteiros.** Isso evita erros de arredondamento: R$ 100,00 em 3 vezes vira 33,34 + 33,33 + 33,33.
 - **O histórico não é reescrito.** Pagamentos e movimentações errados são corrigidos por estorno.
-
-Para rodar ou alterar o site, veja o [guia de desenvolvimento](docs/desenvolvimento.md).
