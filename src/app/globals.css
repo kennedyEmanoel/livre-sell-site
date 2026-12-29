@@ -1,5 +1,7 @@
 @import 'tailwindcss';
 
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
 @theme {
   --font-sans: var(--font-inter), system-ui, sans-serif;
   --font-display: var(--font-jakarta), var(--font-inter), sans-serif;
@@ -46,30 +48,34 @@
 }
 
 @layer base {
-  /* Tema escuro: segue a configuração do aparelho. */
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --color-brand-cream: #161615;
-      --color-brand-soft: #2e2710;
-      --color-brand-line: #5c4a12;
-      --color-brand-track: #3b3626;
-      --color-mustard: #f2c230;
-      --color-mustard-dark: #ffd84d;
+  :root {
+    color-scheme: light;
+  }
 
-      --color-ink: #f5f5f3;
-      --color-ink-strong: #ffffff;
-      --color-ink-secondary: #c9c9c6;
-      --color-ink-muted: #a3a3a0;
+  /* Tema escuro: o do aparelho ou o escolhido no menu (src/lib/theme.ts). */
+  :root[data-theme='dark'] {
+    color-scheme: dark;
 
-      --color-page: #161615;
-      --color-card: #222220;
-      --color-surface: #161615;
-      --color-line: #353532;
-      --color-line-strong: #565652;
+    --color-brand-cream: #161615;
+    --color-brand-soft: #2e2710;
+    --color-brand-line: #5c4a12;
+    --color-brand-track: #3b3626;
+    --color-mustard: #f2c230;
+    --color-mustard-dark: #ffd84d;
 
-      --color-success-soft: #17301f;
-      --color-danger: #ff8a80;
-    }
+    --color-ink: #f5f5f3;
+    --color-ink-strong: #ffffff;
+    --color-ink-secondary: #c9c9c6;
+    --color-ink-muted: #a3a3a0;
+
+    --color-page: #161615;
+    --color-card: #222220;
+    --color-surface: #161615;
+    --color-line: #353532;
+    --color-line-strong: #565652;
+
+    --color-success-soft: #17301f;
+    --color-danger: #ff8a80;
   }
 
   body {

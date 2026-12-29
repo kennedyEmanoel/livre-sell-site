@@ -50,6 +50,7 @@ Como a vaga depende da ordem de cadastro, apagar uma das 100 primeiras libera a 
 ## Como funciona
 
 - **Celular 3D da página inicial:** fica em `src/components/phone-story/`. O modelo é feito no código e só é baixado depois que a página carrega; até lá, e em navegadores sem WebGL, aparece um celular em 2D. A qualidade é a mesma em todos os aparelhos. Com "reduzir movimento" ligado, o celular continua em 3D, mas não gira.
+- **Tema claro e escuro:** o menu do topo da página inicial oferece Escuro, Claro e Sistema (acompanha o aparelho, e é o padrão). A escolha fica guardada no navegador e vale para o site todo. O código fica em `src/lib/theme.ts`.
 - **Contador de vagas:** conta os cadastros no banco e é refeito a cada 5 minutos. Se o banco falhar, o contador some em vez de mostrar um número errado.
 - **Origem:** links com `?utm_source=instagram`, por exemplo, gravam `instagram` na coluna `source`.
 - **Proteção contra robôs:** um campo escondido e o limite de 20 tentativas a cada 10 minutos por IP. O IP não é gravado, só um código derivado dele.

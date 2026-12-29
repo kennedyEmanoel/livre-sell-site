@@ -3,6 +3,7 @@ import { Inter, Plus_Jakarta_Sans } from 'next/font/google';
 import { CaptureSource } from '@/components/capture-source';
 import { site } from '@/config/site';
 import { getSiteUrl } from '@/lib/site-info';
+import { THEME_SCRIPT } from '@/lib/theme';
 import './globals.css';
 
 const inter = Inter({ variable: '--font-inter', subsets: ['latin'] });
@@ -41,7 +42,15 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="pt-BR" className={`${inter.variable} ${jakarta.variable}`}>
+    <html
+      lang="pt-BR"
+      className={`${inter.variable} ${jakarta.variable}`}
+      // O script do tema muda o <html> antes do React.
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body>
         <CaptureSource />
         {children}
