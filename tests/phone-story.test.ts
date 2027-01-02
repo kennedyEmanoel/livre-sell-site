@@ -8,12 +8,22 @@ import {
   restPoses,
   stepAt,
 } from '@/components/phone-story/pose';
-import { steps } from '@/components/phone-story/steps';
+import {
+  photoOf,
+  SHADOW_PHOTO,
+  smallScreenOf,
+  steps,
+} from '@/components/phone-story/steps';
 
 describe('história do celular', () => {
-  it('tem a imagem de todas as telas', () => {
-    for (const step of steps) {
-      expect(existsSync(path.join('public', step.screen))).toBe(true);
+  it('tem todas as imagens (se faltar, rode `npm run fotos`)', () => {
+    const files = steps.flatMap((step) => [
+      step.screen,
+      smallScreenOf(step),
+      photoOf(step),
+    ]);
+    for (const file of [...files, SHADOW_PHOTO]) {
+      expect(existsSync(path.join('public', file)), file).toBe(true);
     }
   });
 

@@ -7,7 +7,6 @@ import {
   type RefObject,
   useCallback,
   useEffect,
-  useMemo,
   useRef,
   useState,
 } from 'react';
@@ -15,7 +14,7 @@ import type { Group } from 'three';
 import { Phone3D, PHONE_HEIGHT } from './phone-3d';
 import { poseAt, restPoses, SIDE_SIGN } from './pose';
 import { PhoneScreen } from './screen-material';
-import { steps } from './steps';
+import { smallScreenOf, steps } from './steps';
 import { lightWithStudio } from './studio';
 
 /** Quantas vezes o canvas é mais alto que o celular (igual ao CSS). */
@@ -23,6 +22,29 @@ const CANVAS_RATIO = 1.36;
 const FOV = 26;
 const DEG = Math.PI / 180;
 const CAMERA_Z = (PHONE_HEIGHT * CANVAS_RATIO) / 2 / Math.tan((FOV / 2) * DEG);
+
+/** Câmera e sombra, usadas também para gerar as fotos da versão leve. */
+export const CAMERA = {
+  fov: FOV,
+  position: [0, 2.2, CAMERA_Z] as [number, number, number],
+  near: 10,
+  far: 90,
+};
+export const SHADOW = {
+  position: [0, -PHONE_HEIGHT / 2 - 1.25, 0] as [number, number, number],
+  scale: [15, 9] as [number, number],
+  far: 9,
+  blur: 2.6,
+  opacity: 0.62,
+  resolution: 256,
+};
+
+/** Pelo menos 2x, para o texto do app ficar nítido em qualquer tela. */
+const pixelRatio = () => Math.min(3, Math.max(2, window.devicePixelRatio));
+/** Parte da altura do canvas que a largura da tela do app ocupa, no máximo. */
+const SCREEN_PART = 0.38;
+/** Sem novidade na rolagem por este tempo, ela parou. */
+const SCROLL_END_MS = 120;
 /** Tempo, em segundos, que o celular leva para alcançar a pose-alvo. */
 const FOLLOW = 0.32;
 const FOLLOW_FINALE = 0.42;
@@ -33,6 +55,8 @@ export type StoryState = {
   active: number;
   tapping: boolean;
   celebrating: boolean;
+  /** Quando a página rolou pela última vez (`performance.now()`). */
+  scrolledAt: number;
 };
 
 /** Devolve a vez ao navegador entre um pedaço pesado e outro. */
@@ -71,31 +95,28 @@ function Rig({
     active: number;
   } | null>(null);
 
-  const screen = useMemo(() => new PhoneScreen(), []);
+  const canvasHeight = useThree((state) => state.size.height);
+  const [screen] = useState(() => {
+    // No toque, a tela de 780 px basta: o aparelho não mostra mais que isso.
+    const isSmall =
+      matchMedia('(pointer: coarse)').matches &&
+      canvasHeight * pixelRatio() * SCREEN_PART <= 780;
+    return new PhoneScreen(
+      steps.map((step) => (isSmall ? smallScreenOf(step) : step.screen)),
+    );
+  });
 
   /*
    * Prepara a cena em pedaços, para a página não travar enquanto isso: luzes,
-   * compilação em segundo plano e a tela atual. As outras telas vêm depois.
+   * compilação em segundo plano e a tela atual. As vizinhas vêm depois.
    */
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
     let turnOffStudio = () => {};
 
-    const loadScreen = async (index: number) => {
-      try {
-        await screen.load(index, gl, signal);
-      } catch (error) {
-        if (!signal.aborted) {
-          console.error('Falha ao carregar uma tela do celular', error);
-        }
-      }
-    };
-
     const prepare = async () => {
-      const first = story.current.active;
-      screen.start(first);
-      const firstScreen = loadScreen(first);
+      const firstScreen = screen.start(story.current.active, gl);
       try {
         turnOffStudio = await lightWithStudio(scene, signal);
       } catch (error) {
@@ -110,16 +131,7 @@ function Rig({
       await firstScreen;
       if (signal.aborted) return;
       onReady();
-
-      const others = steps
-        .map((_, index) => index)
-        .filter((index) => index !== first)
-        .sort((a, b) => Math.abs(a - first) - Math.abs(b - first));
-      for (const index of others) {
-        await pause();
-        if (signal.aborted) return;
-        await loadScreen(index);
-      }
+      await screen.downloadAll();
     };
     void prepare();
 
@@ -202,6 +214,9 @@ function Rig({
     canvasMover.current?.style.setProperty('--x', m.x.toFixed(4));
     backdropMover.current?.style.setProperty('--x', m.backdropX.toFixed(4));
 
+    const scrolling =
+      performance.now() - story.current.scrolledAt < SCROLL_END_MS;
+    screen.keepNear(active, scrolling, gl);
     screen.update(active, reducedMotion ? null : m.angle, tapping, delta);
   });
 
@@ -228,9 +243,8 @@ export default function PhoneScene({
     <Canvas
       // Antes de estar pronta e fora da tela, nada é desenhado.
       frameloop={prepared && visible ? 'always' : 'never'}
-      // Pelo menos 2x, para o texto do app ficar nítido em qualquer tela.
-      dpr={Math.min(3, Math.max(2, window.devicePixelRatio))}
-      camera={{ fov: FOV, position: [0, 2.2, CAMERA_Z], near: 10, far: 90 }}
+      dpr={pixelRatio()}
+      camera={CAMERA}
       gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
       resize={{ scroll: false }}
       style={{ pointerEvents: 'none' }}
@@ -242,14 +256,7 @@ export default function PhoneScene({
       }}
     >
       <Rig {...rig} onReady={handleReady} />
-      <ContactShadows
-        position={[0, -PHONE_HEIGHT / 2 - 1.25, 0]}
-        scale={[15, 9]}
-        far={9}
-        blur={2.6}
-        opacity={0.62}
-        resolution={256}
-      />
+      <ContactShadows {...SHADOW} />
     </Canvas>
   );
 }

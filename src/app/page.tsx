@@ -2,8 +2,6 @@ import type { Viewport } from 'next';
 import { Header } from '@/components/landing/header';
 import { PhoneStory } from '@/components/phone-story/phone-story';
 import { SmoothScroll } from '@/components/smooth-scroll';
-import { getHeaderCta } from '@/config/landing-copy';
-import { getSpots } from '@/lib/spots';
 
 export const viewport: Viewport = {
   themeColor: [
@@ -12,14 +10,11 @@ export const viewport: Viewport = {
   ],
 };
 
-export default async function HomePage() {
-  const spots = await getSpots();
-
+export default function HomePage() {
   return (
     <div className="bg-surface">
       <SmoothScroll />
-      <Header cta={getHeaderCta(spots?.isFull ?? false)} />
-      {/* As próximas seções (planos, perguntas...) entram aqui, antes ou depois da história. */}
+      <Header />
       <main>
         <PhoneStory />
       </main>

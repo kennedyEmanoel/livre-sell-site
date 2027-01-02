@@ -12,9 +12,10 @@ import {
   useSyncExternalStore,
 } from 'react';
 import { Celebration } from './celebration';
-import { PhoneFallback } from './phone-fallback';
+import { normalInterval, recordIntervals, watchFluidity } from './fluidity';
+import { PhonePhotos, preloadPhotos } from './phone-photos';
 import type { StoryState } from './phone-scene';
-import { clamp, LAST, SIDE_SIGN, stepAt } from './pose';
+import { clamp, LAST, poseAt, SIDE_SIGN, stepAt } from './pose';
 import styles from './phone-story.module.css';
 import { steps } from './steps';
 import { supportsWebGL } from './webgl';
@@ -23,6 +24,8 @@ const PhoneScene = dynamic(() => import('./phone-scene'), { ssr: false });
 
 /** Quanto dura o toque em "Salvar venda", antes da animação final. */
 const TAP_MS = 250;
+/** Quanto dura a passagem de uma versão do celular para outra (igual ao CSS). */
+const SWAP_MS = 700;
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 
 function onReducedMotionChange(notify: () => void) {
@@ -31,7 +34,7 @@ function onReducedMotionChange(notify: () => void) {
   return () => query.removeEventListener('change', notify);
 }
 
-/** Se o 3D falhar, some sem derrubar a página: o celular 2D continua no lugar. */
+/** Se o 3D falhar, some sem derrubar a página: as fotos continuam no lugar. */
 class SceneBoundary extends Component<
   { onError: () => void; children: ReactNode },
   { failed: boolean }
@@ -62,7 +65,12 @@ export function PhoneStory() {
     active: 0,
     tapping: false,
     celebrating: false,
+    scrolledAt: 0,
   });
+  /** Intervalo entre os quadros da página antes de o 3D começar. */
+  const without3D = useRef(0);
+  /** O 3D travou, e as fotos entram na próxima troca de etapa. */
+  const photosWaiting = useRef(false);
 
   const [active, setActive] = useState(0);
   const [celebrating, setCelebrating] = useState(false);
@@ -70,6 +78,11 @@ export function PhoneStory() {
   const [canUse3D, setCanUse3D] = useState<boolean>();
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [paused, setPaused] = useState(false);
+  /** O 3D deixou a página lenta. Vale até ela ser recarregada. */
+  const [slow, setSlow] = useState(false);
+  /** A última passagem que já terminou: para o 3D ou dele para as fotos. */
+  const [settled, setSettled] = useState<'3d' | 'lite'>();
 
   const reducedMotion = useSyncExternalStore(
     onReducedMotionChange,
@@ -93,6 +106,8 @@ export function PhoneStory() {
       story.current.celebrating = false;
       setActive(index);
       setCelebrating(false);
+      // Aqui nenhum texto está visível: é a hora mais discreta para trocar.
+      if (photosWaiting.current) setSlow(true);
       if (finale) {
         tapTimer = window.setTimeout(() => {
           story.current.tapping = false;
@@ -127,6 +142,7 @@ export function PhoneStory() {
     };
 
     const schedule = () => {
+      story.current.scrolledAt = performance.now();
       frame ||= requestAnimationFrame(read);
     };
     schedule();
@@ -142,19 +158,17 @@ export function PhoneStory() {
 
   // O 3D só começa a baixar depois que a página terminou de carregar.
   useEffect(() => {
-    let timer = 0;
     let cancelled = false;
-    const start = () => {
-      timer = window.setTimeout(async () => {
-        const supported = await supportsWebGL();
-        if (!cancelled) setCanUse3D(supported);
-      }, 200);
+    const start = async () => {
+      without3D.current = normalInterval(await recordIntervals(500));
+      if (cancelled) return;
+      const supported = await supportsWebGL();
+      if (!cancelled) setCanUse3D(supported);
     };
-    if (document.readyState === 'complete') start();
+    if (document.readyState === 'complete') void start();
     else addEventListener('load', start, { once: true });
     return () => {
       cancelled = true;
-      clearTimeout(timer);
       removeEventListener('load', start);
     };
   }, []);
@@ -168,13 +182,58 @@ export function PhoneStory() {
     return () => observer.disconnect();
   }, []);
 
-  const use3D = canUse3D === true && !failed;
-  const show3D = use3D && ready;
+  /** Versão leve: as fotos ficam no lugar do 3D. */
+  const lite = slow || failed || canUse3D === false;
+  const use3D = canUse3D === true && !failed && settled !== 'lite';
+  const show3D = use3D && ready && !lite;
+  const mode = lite ? 'lite' : show3D ? '3d' : '2d';
+
+  // Depois da passagem, a versão que saiu é desligada e libera a memória.
+  useEffect(() => {
+    if (mode === '2d') return;
+    const timer = setTimeout(() => setSettled(mode), SWAP_MS);
+    return () => clearTimeout(timer);
+  }, [mode]);
+
+  // Se o 3D deixar a página lenta, ele para na hora e dá lugar às fotos.
+  useEffect(() => {
+    if (!show3D || !visible || reducedMotion) return;
+    let cancelled = false;
+
+    const changeToPhotos = async () => {
+      const { active: from } = story.current;
+      try {
+        await preloadPhotos(from);
+      } catch (error) {
+        console.error('Falha ao carregar as fotos do celular', error);
+        if (!cancelled) setPaused(false);
+        return;
+      }
+      if (cancelled) return;
+      const { active: now, progress } = story.current;
+      const { angle } = poseAt(progress, false);
+      const isFacing = Math.cos((angle * Math.PI) / 180) > 0.5;
+      // Não deixa o celular parado no meio de uma volta.
+      if (now !== from || now === LAST || !isFacing) setSlow(true);
+      else photosWaiting.current = true;
+    };
+
+    const stop = watchFluidity(without3D.current, {
+      pause: setPaused,
+      onSlow: () => void changeToPhotos(),
+    });
+    return () => {
+      cancelled = true;
+      stop();
+      if (!photosWaiting.current) setPaused(false);
+    };
+  }, [show3D, visible, reducedMotion]);
 
   return (
     <section
       ref={section}
       className={styles.story}
+      data-lite={lite}
       style={{ '--steps': steps.length } as CSSProperties}
       aria-label="O app em uso, do início até uma venda feita"
     >
@@ -184,19 +243,21 @@ export function PhoneStory() {
         ref={stage}
         className={styles.stage}
         aria-hidden
-        data-mode={show3D ? '3d' : '2d'}
+        data-mode={mode}
         style={{ '--x': SIDE_SIGN[steps[active].side] } as CSSProperties}
       >
         <div className={styles.visual}>
           <div ref={backdropMover} className={styles.mover}>
             <Celebration celebrating={celebrating} confetti={!reducedMotion} />
           </div>
-          <div className={`${styles.mover} ${styles.flat}`}>
-            <PhoneFallback
-              active={active}
-              tilted={canUse3D !== false && !failed}
-            />
-          </div>
+          {!(show3D && settled === '3d') && (
+            <div
+              className={`${styles.mover} ${styles.photos}`}
+              data-over-3d={lite && use3D}
+            >
+              <PhonePhotos active={active} lite={lite} />
+            </div>
+          )}
           {use3D && (
             <div
               ref={canvasMover}
@@ -208,7 +269,7 @@ export function PhoneStory() {
                   canvasMover={canvasMover}
                   backdropMover={backdropMover}
                   reducedMotion={reducedMotion}
-                  visible={visible}
+                  visible={visible && !paused && !lite}
                   onReady={handleReady}
                   onLost={handleFailure}
                 />

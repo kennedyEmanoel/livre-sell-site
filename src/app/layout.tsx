@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter, Plus_Jakarta_Sans } from 'next/font/google';
-import { CaptureSource } from '@/components/capture-source';
 import { site } from '@/config/site';
 import { getSiteUrl } from '@/lib/site-info';
 import { THEME_SCRIPT } from '@/lib/theme';
@@ -15,7 +14,7 @@ const jakarta = Plus_Jakarta_Sans({
 
 const title = `${site.name}: venda no fiado sem caderninho`;
 const description =
-  'Entre na lista para testar o app de quem vende no fiado: anote a venda em segundos, saiba quem deve e cobre pelo WhatsApp.';
+  'O app de quem vende no fiado: anote a venda em segundos, saiba quem deve e cobre pelo WhatsApp.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),
@@ -51,10 +50,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
-      <body>
-        <CaptureSource />
-        {children}
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

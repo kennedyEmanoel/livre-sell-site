@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="https://www.livresell.com"><strong>Conhecer o app</strong></a> ·
+  <a href="https://www.livresell.com"><strong>Conhecer o app</strong></a> 
 </p>
 
 <p align="center">
@@ -51,7 +51,7 @@ O Livre Sell tem três partes, cada uma em seu repositório. Este é o do site.
 | --- | --- | --- |
 | **App** | Registra tudo no celular, mesmo offline | React Native, Expo, TypeScript, SQLite, Drizzle |
 | **API** | Valida as regras, guarda os dados e sincroniza | NestJS, TypeScript, Prisma, PostgreSQL, Docker |
-| **Site** | Apresenta o app e recebe a lista de espera | Next.js, React Three Fiber, Tailwind CSS, Prisma, PostgreSQL |
+| **Site** | Apresenta o app | Next.js, React Three Fiber, Tailwind CSS |
 
 Algumas decisões do projeto:
 

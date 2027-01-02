@@ -11,9 +11,9 @@ const logo = {
 } as const;
 const logoSize = 'h-8 w-auto max-[379px]:h-7 max-[339px]:h-6 sm:h-9';
 
-export function Header({ cta }: { cta: string }) {
+export function Header() {
   return (
-    <header className="fixed inset-x-0 top-0 z-30 bg-surface/90 backdrop-blur-sm">
+    <header className="fixed inset-x-0 top-0 z-30 bg-surface">
       <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-1 px-4 max-[339px]:px-3 sm:px-6">
         <Link href="/" className="shrink-0">
           <Image
@@ -29,15 +29,7 @@ export function Header({ cta }: { cta: string }) {
             className={`${logoSize} hidden dark:block`}
           />
         </Link>
-        <div className="flex items-center gap-1 sm:gap-3">
-          <ThemeMenu />
-          <Link
-            href="/vaga"
-            className="flex h-11 items-center rounded-full bg-brand px-4 text-sm font-bold whitespace-nowrap text-on-brand transition-colors hover:bg-[#f0bc00] max-[379px]:px-3 max-[379px]:text-[13px] sm:px-5 sm:text-[15px]"
-          >
-            {cta}
-          </Link>
-        </div>
+        <ThemeMenu />
       </div>
     </header>
   );

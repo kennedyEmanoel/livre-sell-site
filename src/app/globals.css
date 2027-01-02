@@ -36,15 +36,6 @@
   --color-success: #1b7a3a;
   --color-success-soft: #e7f5ec;
   --color-danger: #c62828;
-
-  --animate-step: step-in 0.28s ease-out;
-
-  @keyframes step-in {
-    from {
-      opacity: 0;
-      transform: translateY(16px);
-    }
-  }
 }
 
 @layer base {

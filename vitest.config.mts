@@ -6,9 +6,5 @@ export default defineConfig({
   resolve: { tsconfigPaths: true },
   test: {
     include: ['tests/**/*.test.{ts,tsx}'],
-    globalSetup: './tests/global-setup.ts',
-    setupFiles: './tests/setup.ts',
-    // Os testes da rota compartilham o mesmo banco.
-    fileParallelism: false,
   },
 });

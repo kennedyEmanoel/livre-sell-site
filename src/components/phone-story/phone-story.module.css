@@ -1,6 +1,6 @@
 .story {
   --header: 64px;
-  /* Altura do celular na tela. O 3D e o 2D usam as mesmas medidas. */
+  /* Altura do celular na tela. O 3D e as fotos usam as mesmas medidas. */
   --phone-h: min(70svh, 56vw, 760px);
   /* Quanto o celular se afasta do centro para cada lado. */
   --shift: min(22vw, 290px);
@@ -66,65 +66,84 @@
   opacity: 1;
 }
 
-.flat {
-  perspective: calc(var(--phone-h) * 2.945);
+/*
+ * Versão leve: o celular não anda de um lado para o outro. Fica no centro e, em
+ * telas grandes, à direita, com todos os textos à esquerda. O !important passa
+ * por cima da última posição deixada pelo 3D.
+ */
+.story[data-lite='true'] .mover {
+  --x: 1 !important;
+  transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.stage[data-mode='3d'] .flat {
+.story[data-lite='true'] .canvas {
+  transition:
+    transform 0.7s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.35s 0.25s;
+}
+
+.photos {
+  width: var(--phone-h);
+  height: calc(var(--phone-h) * 1.36);
+}
+
+/* Só quando entram por cima do 3D. */
+.photos[data-over-3d='true'] {
+  animation: appear 0.35s both;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+.floating {
+  position: absolute;
+  inset: 0;
+}
+
+/* Sobe e desce no mesmo ritmo do 3D, sem redesenhar a foto. */
+.story[data-lite='true'] .floating {
+  animation: float 5s infinite;
+}
+
+@keyframes float {
+  0% {
+    transform: translateY(0);
+    animation-timing-function: ease-out;
+  }
+  25% {
+    transform: translateY(calc(var(--phone-h) * -0.0094));
+    animation-timing-function: ease-in-out;
+  }
+  75% {
+    transform: translateY(calc(var(--phone-h) * 0.0094));
+    animation-timing-function: ease-in;
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+/* A foto nova aparece por cima, e a anterior só some depois. */
+.floating img {
+  opacity: 0;
+  transition: opacity 0s 0.45s;
+}
+
+.floating img[data-on='true'] {
+  z-index: 1;
+  opacity: 1;
+  transition: opacity 0.45s;
+}
+
+.stage[data-mode='3d'] .photos {
   visibility: hidden;
   opacity: 0;
   transition:
     opacity 0.35s 0.2s,
     visibility 0s 0.55s;
-}
-
-/* Celular 2D */
-.flatPhone {
-  position: relative;
-  width: calc(var(--phone-h) * 0.48);
-  height: var(--phone-h);
-  padding: calc(var(--phone-h) * 0.0165);
-  border-radius: calc(var(--phone-h) * 0.08);
-  background: #0a0a0b;
-  box-shadow:
-    inset 0 0 0 calc(var(--phone-h) * 0.0055) #98958f,
-    0 30px 50px -20px rgb(0 0 0 / 35%);
-  transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.flatScreen {
-  position: relative;
-  height: 100%;
-  overflow: hidden;
-  border-radius: calc(var(--phone-h) * 0.0634);
-}
-
-.flatScreen img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  transition: opacity 0.45s;
-}
-
-.flatScreen img[data-on='true'] {
-  opacity: 1;
-
-  @starting-style {
-    opacity: 0;
-  }
-}
-
-.flatIsland {
-  position: absolute;
-  top: 1.3%;
-  left: 50%;
-  width: 28.7%;
-  height: 3.9%;
-  border-radius: 99px;
-  background: #000;
-  translate: -50% 0;
 }
 
 /* Círculo e confetes */
@@ -218,6 +237,12 @@
   width: min(22rem, calc(50% - var(--phone-h) * 0.482 - 48px));
 }
 
+.story[data-lite='true'] .step .text {
+  position: static;
+  width: min(30rem, 42%);
+  margin-left: 0;
+}
+
 .tag {
   align-self: flex-start;
   padding: 4px 12px;
@@ -301,13 +326,18 @@ h1.title {
     --center-y: calc(var(--header) + 28px + var(--phone-h) / 2);
   }
 
+  .story[data-lite='true'] .mover {
+    --x: 0 !important;
+  }
+
   .step {
     align-items: flex-end;
     padding: 0 16px 16px;
   }
 
   .text,
-  .step[data-side='center'] .text {
+  .step[data-side='center'] .text,
+  .story[data-lite='true'] .step .text {
     position: static;
     gap: 8px;
     width: 100%;
@@ -335,12 +365,12 @@ h1.title {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .visual {
+  .visual,
+  .story[data-lite='true'] .floating {
     animation: none;
   }
 
   .stage[data-mode='2d'] .mover,
-  .flatPhone,
   .disc,
   .text[data-finale][data-done='true'] > * {
     transition: none;

@@ -59,12 +59,7 @@ export default function AppPrivacyPage() {
       </h1>
       <p>
         Esta página explica quais dados o aplicativo {site.name} guarda, para
-        que eles servem e como apagar tudo. Atualizada em {updatedOn}. A lista
-        de espera deste site tem{' '}
-        <Link href="/privacidade" className="font-semibold text-mustard">
-          uma política própria
-        </Link>
-        .
+        que eles servem e como apagar tudo. Atualizada em {updatedOn}.
       </p>
       <p>
         Responsável pelo aplicativo: {responsible}. Contato para qualquer

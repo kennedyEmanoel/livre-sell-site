@@ -96,7 +96,13 @@ const easeInOut = (t: number) => t * t * (3 - 2 * t);
 /** Guarda as telas e cuida das trocas: uma de cada vez, por tempo. */
 export class PhoneScreen {
   readonly material: ShaderMaterial;
+  private readonly controller = new AbortController();
+  /** Cada tela passa por: arquivo baixado, imagem aberta e textura na placa. */
+  private readonly files: (Promise<Blob> | undefined)[] = [];
+  private readonly images: (ImageBitmap | undefined)[] = [];
   private readonly textures: (Texture | undefined)[] = [];
+  private readonly opening = new Set<number>();
+  private active = 0;
   private shown = 0;
   private transition: {
     target: number;
@@ -104,7 +110,8 @@ export class PhoneScreen {
     time: number;
   } | null = null;
 
-  constructor() {
+  /** `sources`: o endereço da tela de cada etapa. */
+  constructor(private readonly sources: string[]) {
     const tap = steps.find((step) => step.tap)?.tap;
     this.material = new ShaderMaterial({
       vertexShader,
@@ -131,21 +138,39 @@ export class PhoneScreen {
     });
   }
 
-  /** A primeira tela a aparecer, sem transição. */
-  start(index: number) {
-    this.shown = index;
+  /** Baixa o arquivo de uma tela, sem abrir a imagem. */
+  private download(index: number): Promise<Blob> {
+    const fetchFile = async () => {
+      const { signal } = this.controller;
+      const response = await fetch(this.sources[index], { signal });
+      if (!response.ok) throw new Error(`Tela não encontrada: ${response.url}`);
+      return response.blob();
+    };
+    return (this.files[index] ??= fetchFile());
   }
 
-  /** Baixa uma tela e já a envia para a placa de vídeo, para não travar na troca. */
-  async load(index: number, gl: WebGLRenderer, signal: AbortSignal) {
-    const response = await fetch(steps[index].screen, { signal });
-    if (!response.ok) throw new Error(`Tela não encontrada: ${response.url}`);
-    const image = await createImageBitmap(await response.blob(), {
-      imageOrientation: 'flipY',
-    });
-    if (signal.aborted) return;
+  /** Abre a imagem fora da página, pronta para ir para a placa de vídeo. */
+  private async open(index: number) {
+    if (this.opening.has(index) || this.images[index]) return;
+    this.opening.add(index);
+    try {
+      const image = await createImageBitmap(await this.download(index), {
+        imageOrientation: 'flipY',
+      });
+      if (this.controller.signal.aborted) image.close();
+      else this.images[index] = image;
+      this.opening.delete(index);
+    } catch (error) {
+      // Continua em `opening` até mudar de etapa, para não tentar sem parar.
+      this.files[index] = undefined;
+      if (!this.controller.signal.aborted) {
+        console.error('Falha ao carregar uma tela do celular', error);
+      }
+    }
+  }
 
-    const texture = new Texture(image);
+  private upload(index: number, gl: WebGLRenderer) {
+    const texture = new Texture(this.images[index]);
     texture.flipY = false;
     texture.colorSpace = SRGBColorSpace;
     texture.anisotropy = gl.capabilities.getMaxAnisotropy();
@@ -153,8 +178,60 @@ export class PhoneScreen {
     texture.magFilter = LinearFilter;
     texture.needsUpdate = true;
     gl.initTexture(texture);
+    this.images[index] = undefined;
     this.textures[index] = texture;
     if (index === this.shown) this.show(index);
+  }
+
+  /** Carrega a primeira tela a aparecer, sem transição. */
+  async start(index: number, gl: WebGLRenderer) {
+    this.shown = this.active = index;
+    await this.open(index);
+    if (this.images[index]) this.upload(index, gl);
+  }
+
+  /** Baixa os arquivos que faltam, para a rolagem rápida não esperar a rede. */
+  async downloadAll() {
+    for (const index of this.sources.keys()) {
+      if (this.controller.signal.aborted) return;
+      // Se falhar, `open` tenta de novo quando a tela for necessária.
+      await this.download(index).catch(() => (this.files[index] = undefined));
+    }
+  }
+
+  /**
+   * Mantém na memória só a tela da etapa e as vizinhas. Chamado a cada quadro:
+   * envia no máximo uma por vez, e as vizinhas só com a rolagem parada.
+   */
+  keepNear(active: number, scrolling: boolean, gl: WebGLRenderer) {
+    if (active !== this.active) {
+      this.active = active;
+      this.opening.clear();
+    }
+    for (const index of this.sources.keys()) {
+      const inUse = index === this.shown || index === this.transition?.target;
+      if (Math.abs(index - active) <= 1) {
+        if (!this.textures[index]) void this.open(index);
+      } else if (!inUse) {
+        this.release(index);
+      }
+    }
+    const next = [active, active + 1, active - 1].find(
+      (index) => this.images[index],
+    );
+    if (next !== undefined && (next === active || !scrolling)) {
+      this.upload(next, gl);
+    }
+  }
+
+  private release(index: number) {
+    this.images[index]?.close();
+    this.images[index] = undefined;
+    const texture = this.textures[index];
+    if (!texture) return;
+    (texture.image as ImageBitmap).close();
+    texture.dispose();
+    this.textures[index] = undefined;
   }
 
   private show(index: number) {
@@ -206,10 +283,8 @@ export class PhoneScreen {
   }
 
   dispose() {
+    this.controller.abort();
     this.material.dispose();
-    for (const texture of this.textures) {
-      (texture?.image as ImageBitmap | undefined)?.close();
-      texture?.dispose();
-    }
+    for (const index of this.sources.keys()) this.release(index);
   }
 }

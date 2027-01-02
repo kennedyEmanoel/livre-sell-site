@@ -108,3 +108,13 @@ export const steps: Step[] = [
     finale: true,
   },
 ];
+
+/** A tela em 780 px de largura, que sobra para celulares e tablets. */
+export const smallScreenOf = (step: Step) =>
+  step.screen.replace('/telas/', '/telas/780/');
+
+/** Foto do celular 3D com a tela da etapa, para a versão leve. */
+export const photoOf = (step: Step) =>
+  step.screen.replace('/telas/', '/celular/');
+
+export const SHADOW_PHOTO = '/celular/sombra.webp';
